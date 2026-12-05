@@ -9,13 +9,19 @@ repositories {
 }
 
 kotlin {
-    macosArm64()    // on macOS
-    // linuxArm64() // on Linux
-    // mingwX64()   // on Windows
+    macosArm64()
 
     targets.withType<KotlinNativeTarget>().configureEach {
         binaries {
-            executable()
+            executable {
+                entryPoint = "main"
+            }
+        }
+    }
+
+    sourceSets {
+        nativeMain.dependencies {
+            implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
         }
     }
 }

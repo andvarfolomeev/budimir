@@ -17,11 +17,11 @@ class UdpSocket : AutoCloseable {
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    private fun plainSend(fd: Int, buffer: ByteArray, address: sockaddr_in) = buffer.usePinned { p ->
+    private fun plainSend(fd: Int, bytes: ByteArray, address: sockaddr_in) = bytes.usePinned { p ->
         val result = sendto(
             fd,
             p.addressOf(0),
-            buffer.size.convert(),
+            bytes.size.convert(),
             0,
             address.ptr.reinterpret(),
             sizeOf<sockaddr_in>().convert(),
@@ -30,10 +30,10 @@ class UdpSocket : AutoCloseable {
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    fun broadcast(buffer: ByteArray, port: Int?) {
+    fun broadcast(bytes: ByteArray, port: Int?) {
         memScoped {
             setBroadCastOption(fd)
-            plainSend(fd, buffer, Destination.broadcast(port).toSocketAddress())
+            plainSend(fd, bytes, Destination.broadcast(port).toSocketAddress())
         }
     }
 
